@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Horacio Pro V1 - Asistente Auditivo</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --panel: #1a1a1a;
+      --text: #00ff66;
+      --text-live: #ffffff;
+      --accent: #00c853;
+      --border: #333333;
+      --font-size: 28px;
+    }
+
+    body.theme-day {
+      --bg: #f5f5f5;
+      --panel: #ffffff;
+      --text: #111111;
+      --text-live: #0056b3;
+      --accent: #0066cc;
+      --border: #cccccc;
+    }
+
+    body.theme-amber {
+      --bg: #120e08;
+      --panel: #1f180e;
+      --text: #ffb300;
+      --text-live: #ffe082;
+      --accent: #ff8f00;
+      --border: #3e2e18;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      background: var(--panel);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .wake-badge {
+      font-size: 11px;
+      opacity: 0.8;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .controls-top {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .mode-bar {
+      display: flex;
+      background: var(--panel);
+      padding: 6px 14px;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      opacity: 0.6;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #000;
+      opacity: 1;
+      border-color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .bubble {
+      background: var(--panel);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: var(--font-size);
+      line-height: 1.35;
+      word-wrap: break-word;
+      margin-bottom: 10px;
+    }
+
+    .bubble.horacio {
+      border-left: none;
+      border-right: 4px solid #29b6f6;
+      align-self: flex-end;
+      width: 92%;
+      text-align: right;
+      margin-left: auto;
+    }
+
+    .bubble-meta {
+      font-size: 12px;
+      opacity: 0.65;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .free-text {
+      font-size: var(--font-size);
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+
+    #liveInterim {
+      font-size: var(--font-size);
+      color: var(--text-live);
+      opacity: 0.85;
+      font-style: italic;
+      min-height: 40px;
+      padding: 8px 4px;
+    }
+
+    .bottom-controls {
+      background: var(--panel);
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-main {
+      flex: 2;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 800;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #000;
+      cursor: pointer;
+    }
+
+    .btn-main.listening {
+      background: #ff1744;
+      color: #fff;
+      animation: pulse 1.8s infinite;
+    }
+
+    .btn-speaker {
+      flex: 1;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.82; }
+      100% { opacity: 1; }
+    }
+
+    footer {
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.7;
+      padding-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>Horacio Pro V1</h1>
+      <span class="wake-badge" id="wakeStatus">☀️ Pantalla activa: Iniciando...</span>
+    </div>
+    <div class="controls-top">
+      <button class="btn-small" onclick="changeFontSize(-4)">A-</button>
+      <button class="btn-small" onclick="changeFontSize(4)">A+</button>
+      <button class="btn-small" onclick="cycleTheme()">🎨</button>
+      <button class="btn-small" onclick="clearScreen()">🗑️</button>
+    </div>
+  </header>
+
+  <div class="mode-bar">
+    <button class="mode-btn active" id="btnModeChat" onclick="setMode('chat')">💬 Modo Conversación</button>
+    <button class="mode-btn" id="btnModeFree" onclick="setMode('free')">📜 Modo Libre (Teleprompter)</button>
+  </div>
+
+  <main id="screenArea">
+    <div id="historyContainer"></div>
+    <div id="liveInterim">Toca "Escuchar" para empezar...</div>
+  </main>
+
+  <div class="bottom-controls">
+    <div class="action-row">
+      <button class="btn-main" id="btnMic">🎙️ Escuchar</button>
+      <button class="btn-speaker" id="btnSpeaker" onclick="toggleSpeaker()">🗣️ Habla: Otro</button>
+    </div>
+    <footer>© Maxi Rodriguez — Para mi Viejo con mucho cariño ❤️</footer>
+  </div>
+
+  <script>
+    let isListening = false;
+    let currentMode = 'chat';
+    let currentSpeaker = 'otro';
+    let fontSize = 28;
+    let themeIndex = 0;
+    const themes = ['', 'theme-day', 'theme-amber'];
+    let wakeLock = null;
+
+    const btnMic = document.getElementById('btnMic');
+    const historyContainer = document.getElementById('historyContainer');
+    const liveInterim = document.getElementById('liveInterim');
+    const screenArea = document.getElementById('screenArea');
+    const wakeStatus = document.getElementById('wakeStatus');
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeStatus.textContent = "☀️ Pantalla siempre encendida";
+          wakeLock.addEventListener('release', () => {
+            wakeStatus.textContent = "🌙 Pantalla en reposo normal";
+          });
+        } else {
+          wakeStatus.textContent = "📱 Modo lectura activo";
+        }
+      } catch (err) {
+        wakeStatus.textContent = "📱 Toca la pantalla para mantener activa";
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (wakeLock !== null && document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+
+    requestWakeLock();
+
+    function changeFontSize(delta) {
+      fontSize = Math.min(54, Math.max(18, fontSize + delta));
+      document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+    }
+
+    function cycleTheme() {
+      themeIndex = (themeIndex + 1) % themes.length;
+      document.body.className = themes[themeIndex];
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btnModeChat').classList.toggle('active', mode === 'chat');
+      document.getElementById('btnModeFree').classList.toggle('active', mode === 'free');
+      document.getElementById('btnSpeaker').style.display = (mode === 'chat') ? 'block' : 'none';
+      clearScreen();
+    }
+
+    function toggleSpeaker() {
+      currentSpeaker = (currentSpeaker === 'otro') ? 'horacio' : 'otro';
+      const btn = document.getElementById('btnSpeaker');
+      if (currentSpeaker === 'horacio') {
+        btn.textContent = "👤 Habla: Horacio";
+        btn.style.borderColor = "#29b6f6";
+      } else {
+        btn.textContent = "🗣️ Habla: Otro";
+        btn.style.borderColor = "var(--border)";
+      }
+    }
+
+    function clearScreen() {
+      historyContainer.innerHTML = '';
+      liveInterim.textContent = isListening ? 'Escuchando...' : 'Toca "Escuchar" para empezar...';
+    }
+
+    function scrollToBottom() {
+      screenArea.scrollTop = screenArea.scrollHeight;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      liveInterim.textContent = "⚠️ Este navegador no soporta reconocimiento de voz. Ábrelo en Google Chrome.";
+      btnMic.disabled = true;
+    } else {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'es-AR';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = (event) => {
+        let interimText = '';
+        let finalText = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += transcript;
+          } else {
+            interimText += transcript;
+          }
+        }
+
+        if (interimText) {
+          liveInterim.textContent = interimText;
+          scrollToBottom();
+        }
+
+        if (finalText.trim()) {
+          liveInterim.textContent = '';
+          appendTranscript(finalText.trim());
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          liveInterim.textContent = "⚠️ Permiso de micrófono denegado. Habilítalo en Chrome.";
+          isListening = false;
+          updateMicButton();
+        }
+      };
+
+      recognition.onend = () => {
+        if (isListening) {
+          try { recognition.start(); } catch(e) {}
+        }
+      };
+
+      btnMic.addEventListener('click', () => {
+        requestWakeLock();
+        if (!isListening) {
+          recognition.start();
+          isListening = true;
+          liveInterim.textContent = "Escuchando...";
+        } else {
+          isListening = false;
+          recognition.stop();
+          liveInterim.textContent = "Pausado.";
+        }
+        updateMicButton();
+      });
+    }
+
+    function updateMicButton() {
+      if (isListening) {
+        btnMic.textContent = "⏹️ Pausar";
+        btnMic.classList.add('listening');
+      } else {
+        btnMic.textContent = "🎙️ Escuchar";
+        btnMic.classList.remove('listening');
+      }
+    }
+
+    function appendTranscript(text) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (currentMode === 'chat') {
+        const div = document.createElement('div');
+        div.className = 'bubble' + (currentSpeaker === 'horacio' ? ' horacio' : '');
+        const label = currentSpeaker === 'horacio' ? 'Horacio' : 'Interlocutor';
+        div.innerHTML = `<span class="bubble-meta">${label} • ${timeStr}</span>${text}`;
+        historyContainer.appendChild(div);
+      } else {
+        let p = document.getElementById('freeParagraph');
+        if (!p) {
+          p = document.createElement('div');
+          p.id = 'freeParagraph';
+          p.className = 'free-text';
+          historyContainer.appendChild(p);
+        }
+        p.innerHTML += `<span>${text}. </span>`;
+      }
+      scrollToBottom();
+    }
+  </script>
+</body>
+</html>
